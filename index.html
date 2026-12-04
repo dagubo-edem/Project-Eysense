@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EYESENSE — Where the cane can't reach, EYESENSE feels</title>
+  <meta name="description" content="Lightweight chest-level sensory band that complements the white cane by detecting overhead and upper-body obstacles via graduated haptic vibration. Currently in validation in the Valencian Community, Spain." />
+  
+  <!-- Clean, high-legibility fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Tone.js for optional audio preview feedback in the simulator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#0F172A',
+              blue: '#0284C7',
+              blueDark: '#0369A1',
+              emerald: '#059669',
+              emeraldDark: '#047857',
+              surface: '#F8FAFC',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EFF6FF;
+      --text-main: #0F172A;
+      --text-muted: #334155;
+      --border-color: #CBD5E1;
+      --accent-primary: #0284C7;
+      --accent-secondary: #059669;
+    }
+
+    /* Accessible High Contrast Mode (WCAG AAA) */
+    body.high-contrast {
+      --bg-page: #000000;
+      --bg-card: #0A0A0A;
+      --bg-subtle: #111827;
+      --text-main: #FFFFFF;
+      --text-muted: #FACC15;
+      --border-color: #FACC15;
+      --accent-primary: #38BDF8;
+      --accent-secondary: #4ADE80;
+    }
+
+    body.high-contrast {
+      background-color: #000000 !important;
+      color: #FFFFFF !important;
+    }
+
+    body.high-contrast .hc-card {
+      background-color: #0A0A0A !important;
+      border: 2px solid #FACC15 !important;
+      color: #FFFFFF !important;
+    }
+
+    body.high-contrast .hc-subtle {
+      background-color: #111827 !important;
+      border-color: #FACC15 !important;
+    }
+
+    body.high-contrast .hc-text-muted {
+      color: #FDE047 !important;
+    }
+
+    body.high-contrast .hc-btn-primary {
+      background-color: #FACC15 !important;
+      color: #000000 !important;
+      border: 2px solid #FFFFFF !important;
+      font-weight: 800 !important;
+    }
+
+    body.high-contrast .hc-btn-secondary {
+      background-color: #000000 !important;
+      color: #38BDF8 !important;
+      border: 2px solid #38BDF8 !important;
+    }
+
+    /* Large Text Mode */
+    html.large-text {
+      font-size: 118%;
+    }
+
+    /* Prominent focus ring for keyboard navigation */
+    *:focus-visible {
+      outline: 3px solid #0284C7 !important;
+      outline-offset: 3px !important;
+      border-radius: 6px;
+    }
+
+    body.high-contrast *:focus-visible {
+      outline: 3px solid #FACC15 !important;
+    }
+
+    /* Ultrasonic wave animations in Hero */
+    @keyframes sonarWave {
+      0% {
+        transform: scale(0.85);
+        opacity: 0.85;
+      }
+      100% {
+        transform: scale(1.65);
+        opacity: 0;
+      }
+    }
+
+    .animate-sonar-1 {
+      transform-origin: center;
+      animation: sonarWave 2.6s infinite ease-out;
+    }
+    .animate-sonar-2 {
+      transform-origin: center;
+      animation: sonarWave 2.6s infinite ease-out 0.85s;
+    }
+    .animate-sonar-3 {
+      transform-origin: center;
+      animation: sonarWave 2.6s infinite ease-out 1.7s;
+    }
+
+    /* Visual vibration of the haptic module */
+    @keyframes hapticShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-2px, 1px); }
+      40% { transform: translate(2px, -1px); }
+      60% { transform: translate(-2px, -1px); }
+      80% { transform: translate(2px, 1px); }
+    }
+
+    .vibrating-fast {
+      animation: hapticShake 0.14s infinite linear;
+    }
+
+    .vibrating-medium {
+      animation: hapticShake 0.35s infinite linear;
+    }
+
+    /* Respect reduced motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      .animate-sonar-1, .animate-sonar-2, .animate-sonar-3,
+      .vibrating-fast, .vibrating-medium {
+        animation: none !important;
+      }
+      html {
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Accessible range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 14px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #0284C7;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    body.high-contrast input[type="range"]::-webkit-slider-thumb {
+      background: #FACC15;
+      border-color: #000000;
+    }
+
+    /* Smooth scroll reveal */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- Skip to main content link for screen readers and keyboard users -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-[#0284C7] focus:text-white focus:px-4 focus:py-3 focus:rounded-xl focus:font-bold shadow-lg">
+    Skip directly to main content
+  </a>
+
+  <!-- STICKY ACCESSIBILITY BAR & MAIN NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 hc-card transition-colors">
+    <!-- Accessibility utility bar -->
+    <div class="bg-[#0F172A] text-white text-xs sm:text-sm py-2 px-4 border-b border-slate-800">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+          <span class="font-medium">Early Validation Stage · Valencian Community, Spain</span>
+        </div>
+        <div class="flex items-center gap-2" role="region" aria-label="Visual accessibility controls">
+          <button
+            id="btn-high-contrast"
+            type="button"
+            aria-pressed="false"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold border border-slate-600 transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor"></path>
+            </svg>
+            <span>High Contrast</span>
+          </button>
+          <button
+            id="btn-large-text"
+            type="button"
+            aria-pressed="false"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold border border-slate-600 transition flex items-center gap-1.5"
+          >
+            <span class="font-extrabold text-sm" aria-hidden="true">A+</span>
+            <span>Large Text</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary navigation -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between" aria-label="Primary navigation">
+      <a href="#" class="flex items-center gap-3 group" aria-label="EYESENSE Home">
+        <!-- Custom EYESENSE SVG Logo -->
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0284C7] to-[#059669] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+            <circle cx="12" cy="12" r="3" fill="currentColor" />
+            <path d="M17.5 4.5a9 9 0 0 1 0 15" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight block leading-none">EYESENSE</span>
+          <span class="text-xs font-semibold text-[#0284C7] hc-text-muted tracking-wide">SENSORY BAND</span>
+        </div>
+      </a>
+
+      <!-- Desktop nav links -->
+      <div class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-700 hc-text-muted">
+        <a href="#development" class="hover:text-[#0284C7] py-2 transition">The Product</a>
+        <a href="#simulator" class="hover:text-[#0284C7] py-2 transition">MVP Simulator</a>
+        <a href="#features" class="hover:text-[#0284C7] py-2 transition">Features</a>
+        <a href="#roadmap" class="hover:text-[#0284C7] py-2 transition">Roadmap</a>
+        <a href="#faq" class="hover:text-[#0284C7] py-2 transition">FAQ</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="#waitlist" class="hc-btn-primary bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm sm:text-base px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl shadow-sm transition">
+          Join Waitlist
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+
+    <!-- 1. HERO SECTION WITH INTERACTIVE MVP VISUAL -->
+    <section class="relative overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24 border-b border-slate-200 hc-card">
+      <!-- Subtle ambient wave background -->
+      <div class="absolute inset-0 pointer-events-none opacity-40" aria-hidden="true">
+        <div class="absolute -top-24 -right-24 w-[500px] h-[500px] rounded-full bg-sky-200/50 blur-3xl"></div>
+        <div class="absolute bottom-0 -left-24 w-[420px] h-[420px] rounded-full bg-emerald-200/40 blur-3xl"></div>
+      </div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          
+          <!-- Left Column: Headline, Slogan & CTAs -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-full bg-sky-100 text-[#0369A1] border border-sky-200 text-xs sm:text-sm font-bold hc-subtle">
+              <span class="w-2 h-2 rounded-full bg-[#059669]" aria-hidden="true"></span>
+              <span>MVP Prototype in Validation · Valencian Community</span>
+            </div>
+
+            <div class="space-y-3">
+              <p class="font-display font-extrabold text-2xl sm:text-3xl text-[#0284C7] hc-text-muted tracking-tight">
+                EYESENSE
+              </p>
+              <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[3.4rem] leading-[1.12] tracking-tight">
+                Where the cane can't reach, <span class="text-[#0284C7] hc-text-muted">EYESENSE feels.</span>
+              </h1>
+            </div>
+
+            <p class="text-lg sm:text-xl text-slate-700 hc-text-muted leading-relaxed max-w-2xl">
+              A lightweight chest-level sensory band that detects upper-body and overhead obstacles—such as low tree branches, street signs, and car side mirrors—and alerts you through <strong>graduated haptic vibration</strong>, keeping your hearing 100% free.
+            </p>
+
+            <!-- Primary & Secondary CTAs -->
+            <div class="flex flex-col sm:flex-row gap-4 pt-2">
+              <a href="#waitlist" class="hc-btn-primary inline-flex items-center justify-center gap-2 bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-base sm:text-lg px-7 py-4 rounded-2xl shadow-lg shadow-sky-600/20 transition transform hover:-translate-y-0.5">
+                <span>Join the Waitlist</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                </svg>
+              </a>
+              <a href="#simulator" class="hc-btn-secondary inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-[#0F172A] border-2 border-slate-300 font-bold text-base sm:text-lg px-7 py-4 rounded-2xl transition">
+                <svg class="w-5 h-5 text-[#059669]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z" />
+                </svg>
+                <span>Try Interactive Simulator</span>
+              </a>
+            </div>
+
+            <!-- Key Value Pills -->
+            <div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-200 max-w-xl">
+              <div>
+                <p class="font-display font-extrabold text-xl sm:text-2xl text-[#0F172A] hc-text-muted">Chest & Head</p>
+                <p class="text-xs sm:text-sm text-slate-600 hc-text-muted">Upper-body coverage</p>
+              </div>
+              <div>
+                <p class="font-display font-extrabold text-xl sm:text-2xl text-[#059669] hc-text-muted">100% Haptic</p>
+                <p class="text-xs sm:text-sm text-slate-600 hc-text-muted">Ears stay completely free</p>
+              </div>
+              <div>
+                <p class="font-display font-extrabold text-xl sm:text-2xl text-[#0284C7] hc-text-muted">€40 – €60</p>
+                <p class="text-xs sm:text-sm text-slate-600 hc-text-muted">Accessible target price</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive MVP Schematic Card -->
+          <div class="lg:col-span-5">
+            <div class="hc-card relative bg-white rounded-3xl border-2 border-slate-200 p-6 sm:p-8 shadow-xl">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 hc-text-muted">Schematic View · MVP v1</span>
+                <button
+                  id="hero-pulse-trigger"
+                  type="button"
+                  class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-[#047857] border border-emerald-200 hover:bg-emerald-100 transition hc-btn-secondary"
+                >
+                  Test Haptic Pulse
+                </button>
+              </div>
+
+              <!-- Detailed SVG Illustration of the Chest-Worn MVP + Ultrasonic Waves -->
+              <div class="relative flex items-center justify-center py-2">
+                <svg viewBox="0 0 360 320" class="w-full max-w-[340px] h-auto" role="img" aria-label="Diagram of the EYESENSE MVP prototype: ergonomic chest band with ultrasonic sensors projecting detection waves toward an overhead obstacle and triggering haptic vibration.">
+                  <defs>
+                    <linearGradient id="bandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#0F172A" />
+                      <stop offset="100%" stop-color="#1E293B" />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Stylized upper-body silhouette -->
+                  <path d="M110,65 C110,42 150,42 150,65 C150,82 110,82 110,65 Z" fill="#CBD5E1" />
+                  <path d="M72,115 C72,92 105,88 130,88 C155,88 188,92 188,115 L196,265 L64,265 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2" />
+
+                  <!-- Breathable harness / chest strap -->
+                  <path d="M98,92 L114,158" stroke="#334155" stroke-width="11" stroke-linecap="round" />
+                  <path d="M162,92 L146,158" stroke="#334155" stroke-width="11" stroke-linecap="round" />
+                  <rect x="70" y="148" width="120" height="22" rx="11" fill="#1E293B" />
+
+                  <!-- Central EYESENSE chest module -->
+                  <g id="hero-mvp-module">
+                    <rect x="96" y="136" width="68" height="44" rx="12" fill="url(#bandGrad)" stroke="#0284C7" stroke-width="3" />
+                    <!-- Left Ultrasonic Sensor -->
+                    <circle cx="115" cy="158" r="9" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5" />
+                    <circle cx="115" cy="158" r="3.5" fill="#38BDF8" />
+                    <!-- Right Ultrasonic Sensor -->
+                    <circle cx="145" cy="158" r="9" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5" />
+                    <circle cx="145" cy="158" r="3.5" fill="#38BDF8" />
+                    <!-- Status LED indicator -->
+                    <rect x="125" y="142" width="10" height="3.5" rx="2" fill="#10B981" />
+                  </g>
+
+                  <!-- Forward/upward ultrasonic waves -->
+                  <path class="animate-sonar-1" d="M174,132 Q212,152 174,174" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round" />
+                  <path class="animate-sonar-2" d="M194,118 Q244,150 194,184" fill="none" stroke="#0284C7" stroke-width="3" stroke-linecap="round" />
+                  <path class="animate-sonar-3" d="M214,104 Q276,148 214,194" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" />
+
+                  <!-- Overhead obstacle (Branch / High street sign) -->
+                  <g transform="translate(258, 76)">
+                    <rect x="34" y="55" width="8" height="145" rx="4" fill="#64748B" />
+                    <rect x="8" y="20" width="60" height="46" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="3" />
+                    <path d="M38,31 L38,44 M38,51 L38,53" stroke="#B45309" stroke-width="4" stroke-linecap="round" />
+                    <text x="38" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Obstacle</text>
+                    <text x="38" y="95" text-anchor="middle" font-size="10" font-weight="600" fill="#64748B">chest height</text>
+                  </g>
+
+                  <!-- Hardware callout labels -->
+                  <g font-size="11" font-weight="700" fill="#0F172A">
+                    <text x="130" y="204" text-anchor="middle">HC-SR04 Sensors + Haptic Motor</text>
+                    <text x="130" y="220" text-anchor="middle" font-size="10" fill="#0284C7">Graduated proximity alert</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Hardware legend -->
+              <div class="mt-2 pt-4 border-t border-slate-200 grid grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-[#0284C7] shrink-0" aria-hidden="true"></span>
+                  <span><strong>Sensing:</strong> Forward ultrasonic</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-[#059669] shrink-0" aria-hidden="true"></span>
+                  <span><strong>Alert:</strong> Graduated haptic motor</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. HOW IT WORKS IN 3 SIMPLE STEPS -->
+    <section id="how-it-works" class="py-14 sm:py-20 bg-white border-b border-slate-200 hc-card reveal-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto">
+          <span class="text-sm font-extrabold uppercase tracking-wider text-[#059669] hc-text-muted">Simple & Intuitive</span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl mt-2 tracking-tight">
+            How EYESENSE Works in 3 Steps
+          </h2>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="hc-subtle bg-slate-50 rounded-2xl p-6 border border-slate-200">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#0284C7] text-white font-extrabold text-sm mb-4">1</span>
+            <h3 class="font-display font-bold text-lg mb-2">Detects Ahead & Above</h3>
+            <p class="text-sm text-slate-700 hc-text-muted leading-relaxed">
+              Ultrasonic sensors positioned at chest height continuously scan the path ahead for suspended or protruding obstacles.
+            </p>
+          </div>
+          <div class="hc-subtle bg-slate-50 rounded-2xl p-6 border border-slate-200">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#0284C7] text-white font-extrabold text-sm mb-4">2</span>
+            <h3 class="font-display font-bold text-lg mb-2">Vibrates by Proximity</h3>
+            <p class="text-sm text-slate-700 hc-text-muted leading-relaxed">
+              A silent haptic motor sends gentle pulses that grow stronger and faster as you approach the obstacle.
+            </p>
+          </div>
+          <div class="hc-subtle bg-slate-50 rounded-2xl p-6 border border-slate-200">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#059669] text-white font-extrabold text-sm mb-4">3</span>
+            <h3 class="font-display font-bold text-lg mb-2">React Calmly & Safely</h3>
+            <p class="text-sm text-slate-700 hc-text-muted leading-relaxed">
+              With your ears free and your white cane in hand, you have ample time to slow down, check, or step around safely.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PRODUCT DEVELOPMENT & EXPECTED OUTCOME -->
+    <section id="development" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal-section">
+      <div class="max-w-3xl">
+        <span class="text-sm font-extrabold uppercase tracking-wider text-[#0284C7] hc-text-muted">Why We Built EYESENSE</span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl mt-2 tracking-tight">
+          The cane protects your steps. We protect your chest and head.
+        </h2>
+        <p class="mt-4 text-lg text-slate-700 hc-text-muted leading-relaxed">
+          The white cane is indispensable for detecting curbs, stairs, and ground-level hazards, but it cannot warn of suspended or jutting obstacles at torso or head height.
+        </p>
+      </div>
+
+      <!-- 3-Column Narrative: Challenge -> MVP Engineering -> Final Outcome -->
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+        <!-- Card 1: The Challenge -->
+        <article class="hc-card bg-white rounded-3xl p-7 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center font-extrabold text-xl mb-5" aria-hidden="true">
+              01
+            </div>
+            <h3 class="font-display font-bold text-xl mb-3">The Urban Blind Spot</h3>
+            <p class="text-slate-600 hc-text-muted leading-relaxed">
+              Overhanging tree branches, street signs, low awnings, van side mirrors, and scaffolding frequently cause painful impacts to the chest, shoulders, and face.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 text-sm font-semibold text-amber-800 hc-text-muted">
+            Uncovered by ground-level canes
+          </div>
+        </article>
+
+        <!-- Card 2: MVP Development -->
+        <article class="hc-card bg-white rounded-3xl p-7 border-2 border-[#0284C7] shadow-md flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-[#0284C7] flex items-center justify-center font-extrabold text-xl mb-5" aria-hidden="true">
+              02
+            </div>
+            <h3 class="font-display font-bold text-xl mb-3">MVP Prototype Architecture</h3>
+            <p class="text-slate-600 hc-text-muted leading-relaxed">
+              We engineered a breathable, lightweight chest band integrating a low-power microcontroller (Raspberry Pi Pico / Zero W), HC-SR04 ultrasonic sensors, a haptic vibration motor, and a rechargeable LiPo battery.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 text-sm font-semibold text-[#0284C7] hc-text-muted">
+            Simple, reliable & serviceable hardware
+          </div>
+        </article>
+
+        <!-- Card 3: Expected Final Result -->
+        <article class="hc-card bg-white rounded-3xl p-7 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-[#059669] flex items-center justify-center font-extrabold text-xl mb-5" aria-hidden="true">
+              03
+            </div>
+            <h3 class="font-display font-bold text-xl mb-3">Final Outcome: Everyday Autonomy</h3>
+            <p class="text-slate-600 hc-text-muted leading-relaxed">
+              Wear it discreetly over or under everyday clothing alongside your white cane or guide dog, receiving clear tactile feedback that intensifies only when an obstacle gets close.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 text-sm font-semibold text-[#059669] hc-text-muted">
+            Discreet, affordable daily companion
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE MVP SIMULATOR -->
+    <section id="simulator" class="py-16 sm:py-24 bg-slate-100/80 border-y border-slate-200 hc-subtle reveal-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-10">
+          <span class="text-sm font-extrabold uppercase tracking-wider text-[#059669] hc-text-muted">Interactive Demonstration</span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl mt-2 tracking-tight">
+            Experience How EYESENSE Alerts You
+          </h2>
+          <p class="mt-3 text-lg text-slate-700 hc-text-muted">
+            Adjust the distance to the overhead obstacle—or use the quick presets—to see how the prototype's haptic response scales in real time. You can also enable live vibration and soft audio preview feedback.
+          </p>
+        </div>
+
+        <div class="hc-card bg-white rounded-3xl border-2 border-slate-200 p-6 sm:p-10 shadow-lg">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            
+            <!-- Real-Time Side-View Scene -->
+            <div class="lg:col-span-7 bg-slate-50 hc-subtle rounded-2xl p-5 sm:p-6 border border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 hc-text-muted">Side-View Proximity Scene</span>
+                <span id="sim-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900">
+                  SAFE ZONE
+                </span>
+              </div>
+
+              <!-- Dynamic SVG Scene -->
+              <div class="relative w-full h-56 sm:h-64 bg-white hc-card rounded-xl border border-slate-200 overflow-hidden flex items-end p-4">
+                <!-- Ground line -->
+                <div class="absolute bottom-4 left-4 right-4 h-1 bg-slate-300 rounded-full"></div>
+
+                <!-- Person with white cane & EYESENSE chest band -->
+                <div id="sim-user" class="relative z-10 transition-all duration-150 flex flex-col items-center" style="left: 12%;">
+                  <div id="sim-vibe-pill" class="mb-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700 opacity-85">
+                    No vibration
+                  </div>
+                  <svg width="78" height="150" viewBox="0 0 78 150" aria-hidden="true">
+                    <!-- Head -->
+                    <circle cx="32" cy="20" r="12" fill="#0F172A" />
+                    <!-- Torso -->
+                    <rect x="20" y="36" width="24" height="52" rx="10" fill="#334155" />
+                    <!-- EYESENSE chest band -->
+                    <rect id="sim-band-rect" x="18" y="48" width="28" height="10" rx="4" fill="#0284C7" />
+                    <!-- Legs -->
+                    <line x1="27" y1="88" x2="22" y2="138" stroke="#0F172A" stroke-width="6" stroke-linecap="round" />
+                    <line x1="37" y1="88" x2="43" y2="138" stroke="#0F172A" stroke-width="6" stroke-linecap="round" />
+                    <!-- White cane -->
+                    <line x1="42" y1="64" x2="74" y2="138" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+                    <line x1="42" y1="64" x2="74" y2="138" stroke="#0F172A" stroke-width="1.5" stroke-dasharray="4 2" />
+                  </svg>
+                </div>
+
+                <!-- Ultrasonic detection beam -->
+                <div id="sim-beam" class="absolute top-[42%] h-6 bg-sky-400/25 border-y border-dashed border-sky-500 transition-all duration-150 pointer-events-none" style="left: 24%; right: 16%;"></div>
+
+                <!-- Fixed overhead obstacle on the right -->
+                <div class="absolute right-5 top-4 bottom-4 flex flex-col items-end justify-between" aria-hidden="true">
+                  <div class="flex items-center">
+                    <div class="bg-amber-100 border-2 border-amber-500 text-amber-950 px-3 py-2 rounded-xl shadow-sm text-xs font-extrabold text-center">
+                      Sign / Branch<br><span class="font-medium text-[11px]">Height: 1.55 m</span>
+                    </div>
+                    <div class="w-4 h-2 bg-amber-600"></div>
+                  </div>
+                  <div class="w-2.5 h-full bg-slate-400 rounded-t mr-1"></div>
+                </div>
+              </div>
+
+              <p class="mt-3 text-xs text-slate-600 hc-text-muted">
+                Notice how the white cane sweeps the ground while the chest-level ultrasonic beam detects the overhanging sign well ahead of impact.
+              </p>
+            </div>
+
+            <!-- Interactive Controls -->
+            <div class="lg:col-span-5 space-y-5">
+              <!-- Quick Distance Presets -->
+              <div>
+                <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 hc-text-muted mb-2">Quick Distance Presets</span>
+                <div class="grid grid-cols-3 gap-2" role="group" aria-label="Quick distance presets">
+                  <button type="button" data-preset="210" class="preset-btn hc-btn-secondary py-2 px-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-emerald-50 text-xs font-bold transition">
+                    Safe (2.10 m)
+                  </button>
+                  <button type="button" data-preset="115" class="preset-btn hc-btn-secondary py-2 px-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-amber-50 text-xs font-bold transition">
+                    Caution (1.15 m)
+                  </button>
+                  <button type="button" data-preset="45" class="preset-btn hc-btn-secondary py-2 px-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-rose-50 text-xs font-bold transition">
+                    Alert (0.45 m)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Distance Slider -->
+              <div>
+                <div class="flex justify-between items-baseline mb-2">
+                  <label for="distance-slider" class="font-display font-bold text-lg">
+                    Distance to obstacle:
+                  </label>
+                  <output id="distance-output" for="distance-slider" class="font-display font-extrabold text-2xl text-[#0284C7] hc-text-muted">
+                    1.80 m
+                  </output>
+                </div>
+                <input
+                  id="distance-slider"
+                  type="range"
+                  min="20"
+                  max="250"
+                  value="180"
+                  step="5"
+                  class="w-full"
+                  aria-valuetext="1.80 meters"
+                />
+                <div class="flex justify-between text-xs font-semibold text-slate-500 hc-text-muted mt-1.5">
+                  <span>0.20 m (Very close)</span>
+                  <span>1.35 m</span>
+                  <span>2.50 m (Far)</span>
+                </div>
+              </div>
+
+              <!-- Haptic Intensity Meter -->
+              <div class="p-4 rounded-2xl bg-slate-50 hc-subtle border border-slate-200 space-y-2.5" aria-live="polite">
+                <div class="flex justify-between text-sm font-bold">
+                  <span>Haptic intensity:</span>
+                  <span id="vibe-percent">0% · Standby</span>
+                </div>
+                <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div id="vibe-bar" class="h-full bg-[#059669] transition-all duration-150 rounded-full" style="width: 5%;"></div>
+                </div>
+                <p id="sim-description" class="text-sm text-slate-700 hc-text-muted">
+                  Path is clear at chest height. The band remains silent and still to prevent sensory fatigue.
+                </p>
+              </div>
+
+              <!-- Toggle Haptic / Soft Audio Preview -->
+              <div>
+                <button
+                  id="btn-toggle-feedback"
+                  type="button"
+                  aria-pressed="false"
+                  class="hc-btn-primary w-full py-3.5 px-5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-sm sm:text-base transition flex items-center justify-center gap-2"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+                  </svg>
+                  <span id="feedback-btn-label">Enable Haptic / Audio Preview</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. KEY FEATURES & QUICK COMPARISON -->
+    <section id="features" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal-section">
+      <div class="text-center max-w-3xl mx-auto">
+        <span class="text-sm font-extrabold uppercase tracking-wider text-[#0284C7] hc-text-muted">Human-Centered Design</span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl mt-2 tracking-tight">
+          Built for Everyday Life, Without Complexity
+        </h2>
+        <p class="mt-3 text-lg text-slate-700 hc-text-muted">
+          Unlike assistive wearables costing several hundred euros with steep learning curves, EYESENSE prioritizes simplicity, comfort, and affordability.
+        </p>
+      </div>
+
+      <!-- 6 Feature Cards -->
+      <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="hc-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-sky-100 text-[#0284C7] flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-lg mb-2">Chest & Head-Height Protection</h3>
+          <p class="text-sm text-slate-600 hc-text-muted leading-relaxed">
+            Covers the upper zone that a white cane cannot reach: low branches, street signs, awnings, and vehicle mirrors.
+          </p>
+        </div>
+
+        <div class="hc-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-[#059669] flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-lg mb-2">Graduated Haptic Feedback</h3>
+          <p class="text-sm text-slate-600 hc-text-muted leading-relaxed">
+            Vibration intensity and pulse rhythm scale smoothly with proximity so you instinctively know when to stop or turn.
+          </p>
+        </div>
+
+        <div class="hc-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-sky-100 text-[#0284C7] flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-lg mb-2">100% Free Hearing</h3>
+          <p class="text-sm text-slate-600 hc-text-muted leading-relaxed">
+            Silent tactile cues leave your ears completely unobstructed to hear traffic, acoustic crosswalks, and conversations.
+          </p>
+        </div>
+
+        <div class="hc-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-[#059669] flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-lg mb-2">Lightweight Breathable Harness</h3>
+          <p class="text-sm text-slate-600 hc-text-muted leading-relaxed">
+            Discreet, ergonomic fabric strap designed to fit comfortably with everyday clothes all day long.
+          </p>
+        </div>
+
+        <div class="hc-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-sky-100 text-[#0284C7] flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.25 7.756a4.5 4.5 0 1 0 0 8.488M7.5 10.5h5.25m-5.25 3h5.25M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-lg mb-2">Accessible Cost (€40–€60)</h3>
+          <p class="text-sm text-slate-600 hc-text-muted leading-relaxed">
+            Standard, reliable components keep costs low to democratize assistive mobility technology.
+          </p>
+        </div>
+
+        <div class="hc-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-[#059669] flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-lg mb-2">Audio & Braille Onboarding</h3>
+          <p class="text-sm text-slate-600 hc-text-muted leading-relaxed">
+            Our release roadmap includes user guides in audio and Braille alongside accessible direct support.
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Comparison Table -->
+      <div class="mt-14 hc-card bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="p-6 sm:p-8 bg-[#0F172A] text-white">
+          <h3 class="font-display font-bold text-xl sm:text-2xl">Quick Comparison: Complete Mobility Protection</h3>
+          <p class="text-slate-300 text-sm sm:text-base mt-1">EYESENSE never replaces the white cane or guide dog—it closes the upper-body gap.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 hc-subtle text-sm">
+                <th class="py-4 px-6 font-bold">Mobility Factor</th>
+                <th class="py-4 px-6 font-bold text-slate-600 hc-text-muted">White Cane Only</th>
+                <th class="py-4 px-6 font-bold text-slate-600 hc-text-muted">High-Cost Smart Devices</th>
+                <th class="py-4 px-6 font-bold text-[#059669] hc-text-muted">White Cane + EYESENSE</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-sm sm:text-base">
+              <tr>
+                <td class="py-4 px-6 font-semibold">Ground-level hazards</td>
+                <td class="py-4 px-6">High precision</td>
+                <td class="py-4 px-6">Varies by model</td>
+                <td class="py-4 px-6 font-semibold text-[#059669] hc-text-muted">High precision (white cane)</td>
+              </tr>
+              <tr>
+                <td class="py-4 px-6 font-semibold">Chest & head-height obstacles</td>
+                <td class="py-4 px-6 text-slate-500 hc-text-muted">No advance warning</td>
+                <td class="py-4 px-6">Supported in select models</td>
+                <td class="py-4 px-6 font-semibold text-[#059669] hc-text-muted">Early graduated haptic warning</td>
+              </tr>
+              <tr>
+                <td class="py-4 px-6 font-semibold">Hearing & environmental awareness</td>
+                <td class="py-4 px-6">Completely free</td>
+                <td class="py-4 px-6">Often uses audio cues</td>
+                <td class="py-4 px-6 font-semibold text-[#059669] hc-text-muted">100% free (silent vibration)</td>
+              </tr>
+              <tr>
+                <td class="py-4 px-6 font-semibold">Estimated price range</td>
+                <td class="py-4 px-6">Low / Subsidized</td>
+                <td class="py-4 px-6 text-slate-500 hc-text-muted">€300 – €600+</td>
+                <td class="py-4 px-6 font-semibold text-[#059669] hc-text-muted">€40 – €60 target price</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ROADMAP: VALENCIAN COMMUNITY VALIDATION -> NATIONWIDE SPAIN -->
+    <section id="roadmap" class="py-16 sm:py-24 bg-sky-50/70 border-y border-slate-200 hc-subtle reveal-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <span class="text-sm font-extrabold uppercase tracking-wider text-[#0284C7] hc-text-muted">Transparency & Growth Plan</span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl mt-2 tracking-tight">
+            From the Valencian Community to All of Spain
+          </h2>
+          <p class="mt-3 text-lg text-slate-700 hc-text-muted">
+            We are currently in our <strong>validation and initial outreach phase</strong>. We are building EYESENSE hand-in-hand with blind and low-vision users, orientation specialists, and local associations.
+          </p>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Phase 1 (Current) -->
+          <div class="hc-card relative bg-white p-7 rounded-3xl border-2 border-[#059669] shadow-md">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold mb-4">
+              CURRENT STAGE · VALIDATION
+            </span>
+            <h3 class="font-display font-bold text-xl mb-2">1. Valencian Community Pilot</h3>
+            <p class="text-sm text-slate-600 hc-text-muted leading-relaxed">
+              Usability testing of our MVP prototype and initial outreach with visually impaired individuals and local organizations across <strong>Valencia, Alicante, and Castellón</strong> to refine fit and haptic sensitivity.
+            </p>
+          </div>
+
+          <!-- Phase 2 -->
+          <div class="hc-card bg-white p-7 rounded-3xl border border-slate-200 shadow-sm">
+            <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-extrabold mb-4">
+              NEXT MILESTONE
+            </span>
+            <h3 class="font-display font-bold text-xl mb-2">2. Certification & Institutional Outreach</h3>
+            <p class="text-sm text-slate-600 hc-text-muted leading-relaxed">
+              Safety and regulatory compliance, accessible packaging (audio & Braille manuals), and exploring collaboration or subsidy frameworks with organizations such as ONCE and public agencies.
+            </p>
+          </div>
+
+          <!-- Phase 3 -->
+          <div class="hc-card bg-white p-7 rounded-3xl border border-slate-200 shadow-sm">
+            <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-extrabold mb-4">
+              NATIONWIDE EXPANSION
+            </span>
+            <h3 class="font-display font-bold text-xl mb-2">3. Rollout Across Spain</h3>
+            <p class="text-sm text-slate-600 hc-text-muted leading-relaxed">
+              Opening direct web orders and bulk distribution for associations nationwide, aiming to serve Spain's community of over <strong>71,000 ONCE members</strong> and people with severe low vision.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ACCESSIBLE ACCORDION FAQ -->
+    <section id="faq" class="py-16 sm:py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 reveal-section">
+      <div class="text-center mb-10">
+        <span class="text-sm font-extrabold uppercase tracking-wider text-[#0284C7] hc-text-muted">Frequently Asked Questions</span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl mt-2 tracking-tight">
+          Common Questions About EYESENSE
+        </h2>
+      </div>
+
+      <div class="space-y-4" id="faq-container">
+        <!-- Item 1 -->
+        <div class="hc-card bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <h3>
+            <button type="button" aria-expanded="true" class="faq-btn w-full text-left px-6 py-5 font-display font-bold text-lg flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+              <span>Does EYESENSE replace the white cane or guide dog?</span>
+              <span class="faq-icon text-[#0284C7] text-2xl font-normal" aria-hidden="true">−</span>
+            </button>
+          </h3>
+          <div class="faq-panel px-6 pb-5 text-slate-700 hc-text-muted leading-relaxed">
+            No. EYESENSE is designed strictly as a <strong>complement</strong>. Your white cane or guide dog remains essential for detecting stairs, curbs, and ground-level obstacles, while our chest band protects your upper body and head.
+          </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="hc-card bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <h3>
+            <button type="button" aria-expanded="false" class="faq-btn w-full text-left px-6 py-5 font-display font-bold text-lg flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+              <span>When and where will EYESENSE be available to test or buy?</span>
+              <span class="faq-icon text-[#0284C7] text-2xl font-normal" aria-hidden="true">+</span>
+            </button>
+          </h3>
+          <div class="faq-panel hidden px-6 pb-5 text-slate-700 hc-text-muted leading-relaxed">
+            We are currently in the prototype validation and initial outreach stage in the <strong>Valencian Community</strong> (Valencia, Alicante, and Castellón). Joining the waitlist gives you priority updates for local pilot testing and early access when we launch nationwide across Spain.
+          </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="hc-card bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <h3>
+            <button type="button" aria-expanded="false" class="faq-btn w-full text-left px-6 py-5 font-display font-bold text-lg flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+              <span>Does the device make loud beeping sounds in public?</span>
+              <span class="faq-icon text-[#0284C7] text-2xl font-normal" aria-hidden="true">+</span>
+            </button>
+          </h3>
+          <div class="faq-panel hidden px-6 pb-5 text-slate-700 hc-text-muted leading-relaxed">
+            No. Alerts are delivered silently through a graduated haptic vibration motor. Your hearing remains completely free for spatial orientation, and the alert stays private to you.
+          </div>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="hc-card bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <h3>
+            <button type="button" aria-expanded="false" class="faq-btn w-full text-left px-6 py-5 font-display font-bold text-lg flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+              <span>What is the expected price of the final product?</span>
+              <span class="faq-icon text-[#0284C7] text-2xl font-normal" aria-hidden="true">+</span>
+            </button>
+          </h3>
+          <div class="faq-panel hidden px-6 pb-5 text-slate-700 hc-text-muted leading-relaxed">
+            Our target retail price is between <strong>€40 and €60</strong> (subject to final manufacturing and certification costs)—a fraction of existing smart mobility devices—while exploring institutional support and subsidies with visual impairment organizations.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. INTERACTIVE WAITLIST SECTION (NO HELP CHAT WIDGET) -->
+    <section id="waitlist" class="py-16 sm:py-24 bg-[#0F172A] text-white reveal-section">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          
+          <!-- Left Info Column -->
+          <div class="lg:col-span-5 space-y-5">
+            <span class="inline-block px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 text-xs font-extrabold uppercase tracking-wider">
+              Early Access & Validation
+            </span>
+            <h2 class="font-display font-extrabold text-3xl sm:text-4xl leading-tight">
+              Join the EYESENSE Waitlist
+            </h2>
+            <p class="text-slate-300 leading-relaxed">
+              Whether you are blind or have low vision, a family member, or part of an organization, leave your details to follow our pilot validation in the Valencian Community and upcoming launch across Spain.
+            </p>
+
+            <!-- Live Counter Card -->
+            <div class="p-5 rounded-2xl bg-slate-800/90 border border-slate-700">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-extrabold">
+                  ✓
+                </div>
+                <div>
+                  <p class="text-2xl font-display font-extrabold text-white">
+                    <span id="waitlist-count">48</span> people & organizations
+                  </p>
+                  <p class="text-xs text-slate-400">are already following our validation phase</p>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-400 leading-relaxed">
+              <strong>Transparent Validation Notice:</strong> EYESENSE is currently an early-stage prototype under validation and is not yet for commercial sale. No spam or purchase obligation—we will only contact you regarding pilot testing and launch updates.
+            </p>
+          </div>
+
+          <!-- Accessible Waitlist Form -->
+          <div class="lg:col-span-7 bg-white text-[#0F172A] hc-card rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <form id="waitlist-form" novalidate class="space-y-5">
+              <div>
+                <label for="wl-name" class="block text-sm font-bold mb-1.5">
+                  Name or Organization <span class="text-slate-500 font-normal">(optional)</span>
+                </label>
+                <input
+                  id="wl-name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="e.g. Laura Martinez or Local Association..."
+                  class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 bg-white text-[#0F172A] focus:border-[#0284C7] transition"
+                />
+              </div>
+
+              <div>
+                <label for="wl-email" class="block text-sm font-bold mb-1.5">
+                  Email Address <span class="text-rose-600" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="wl-email"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 bg-white text-[#0F172A] focus:border-[#0284C7] transition"
+                />
+                <p id="err-email" class="hidden text-xs font-bold text-rose-600 mt-1" role="alert">Please enter a valid email address.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="wl-profile" class="block text-sm font-bold mb-1.5">
+                    Your Profile
+                  </label>
+                  <select
+                    id="wl-profile"
+                    name="profile"
+                    class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 bg-white text-[#0F172A] focus:border-[#0284C7] transition"
+                  >
+                    <option value="user">Blind / low-vision user or family member</option>
+                    <option value="association">Association / Organization / ONCE</option>
+                    <option value="supporter">Supporter or collaborator</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="wl-region" class="block text-sm font-bold mb-1.5">
+                    Region / Province
+                  </label>
+                  <select
+                    id="wl-region"
+                    name="region"
+                    class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 bg-white text-[#0F172A] focus:border-[#0284C7] transition"
+                  >
+                    <option value="Valencia">Valencian Community — Valencia</option>
+                    <option value="Alicante">Valencian Community — Alicante</option>
+                    <option value="Castellon">Valencian Community — Castellón</option>
+                    <option value="Spain">Rest of Spain</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="wl-notes" class="block text-sm font-bold mb-1.5">
+                  Feedback or Pilot Interest <span class="text-slate-500 font-normal">(optional)</span>
+                </label>
+                <textarea
+                  id="wl-notes"
+                  name="notes"
+                  rows="2"
+                  placeholder="e.g. Interested in joining user testing in Valencia..."
+                  class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 bg-white text-[#0F172A] focus:border-[#0284C7] transition"
+                ></textarea>
+              </div>
+
+              <!-- Privacy Consent Checkbox -->
+              <div>
+                <label class="flex items-start gap-3 cursor-pointer text-xs sm:text-sm text-slate-700 hc-text-muted">
+                  <input
+                    id="wl-consent"
+                    type="checkbox"
+                    required
+                    class="mt-1 w-4 h-4 rounded border-slate-300 text-[#0284C7] focus:ring-[#0284C7]"
+                  />
+                  <span>
+                    I agree to receive updates about the EYESENSE validation phase and product launch. <span class="text-rose-600" aria-hidden="true">*</span>
+                  </span>
+                </label>
+                <p id="err-consent" class="hidden text-xs font-bold text-rose-600 mt-1" role="alert">Please confirm your consent to join the waitlist.</p>
+              </div>
+
+              <button
+                type="submit"
+                class="hc-btn-primary w-full py-4 px-6 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-display font-extrabold text-base sm:text-lg shadow-lg transition transform hover:-translate-y-0.5"
+              >
+                Join the Waitlist
+              </button>
+            </form>
+
+            <!-- Accessible Confirmation State (hidden until submit) -->
+            <div id="waitlist-success" class="hidden text-center py-6 space-y-4" role="status" aria-live="polite">
+              <div class="w-16 h-16 rounded-full bg-emerald-100 text-[#059669] flex items-center justify-center mx-auto text-3xl font-extrabold">
+                ✓
+              </div>
+              <h3 class="font-display font-extrabold text-2xl">You're on the EYESENSE Waitlist!</h3>
+              <p id="success-detail" class="text-slate-700 hc-text-muted">
+                Thank you for registering. We'll keep you updated on our validation milestones and upcoming availability.
+              </p>
+              <div class="pt-2 flex flex-wrap justify-center gap-3">
+                <button
+                  id="btn-copy-link"
+                  type="button"
+                  class="hc-btn-secondary px-4 py-2.5 rounded-xl border-2 border-slate-300 font-bold text-sm hover:bg-slate-100 transition"
+                >
+                  Copy Link to Share
+                </button>
+                <button
+                  id="btn-reset-form"
+                  type="button"
+                  class="px-4 py-2.5 rounded-xl text-sm font-semibold text-[#0284C7] hover:underline"
+                >
+                  Register Another Person
+                </button>
+              </div>
+              <p id="copy-feedback" class="hidden text-xs font-bold text-[#059669]">Link copied to clipboard!</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-950 text-slate-300 py-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+      <div>
+        <p class="font-display font-extrabold text-xl text-white">EYESENSE</p>
+        <p class="text-sm text-slate-400 mt-1">
+          Where the cane can't reach, EYESENSE feels · Student entrepreneurship project at EDEM — Escuela de Empresarios (Team 6: Hugo Barberá, Daniel Guilló, Carlos Navarro & Ricardo García).
+        </p>
+      </div>
+      <div class="text-xs sm:text-sm text-slate-400">
+        <p>Current Stage: MVP Validation in the Valencian Community, Spain.</p>
+        <p class="mt-1">Designed with WCAG accessibility, keyboard navigation, and high-contrast support.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE JAVASCRIPT -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. ACCESSIBILITY CONTROLS (High Contrast & Large Text)
+      const btnContrast = document.getElementById('btn-high-contrast');
+      const btnText = document.getElementById('btn-large-text');
+
+      btnContrast.addEventListener('click', () => {
+        const active = document.body.classList.toggle('high-contrast');
+        btnContrast.setAttribute('aria-pressed', String(active));
+      });
+
+      btnText.addEventListener('click', () => {
+        const active = document.documentElement.classList.toggle('large-text');
+        btnText.setAttribute('aria-pressed', String(active));
+      });
+
+      // 2. HERO HAPTIC PULSE DEMO BUTTON
+      const heroPulseBtn = document.getElementById('hero-pulse-trigger');
+      const heroModule = document.getElementById('hero-mvp-module');
+
+      heroPulseBtn.addEventListener('click', () => {
+        heroModule.classList.add('vibrating-fast');
+        if (navigator.vibrate) {
+          navigator.vibrate([120, 80, 180]);
+        }
+        setTimeout(() => {
+          heroModule.classList.remove('vibrating-fast');
+        }, 900);
+      });
+
+      // 3. INTERACTIVE MVP SIMULATOR
+      const slider = document.getElementById('distance-slider');
+      const output = document.getElementById('distance-output');
+      const simUser = document.getElementById('sim-user');
+      const simBeam = document.getElementById('sim-beam');
+      const simBadge = document.getElementById('sim-badge');
+      const simVibePill = document.getElementById('sim-vibe-pill');
+      const simBandRect = document.getElementById('sim-band-rect');
+      const vibePercent = document.getElementById('vibe-percent');
+      const vibeBar = document.getElementById('vibe-bar');
+      const simDescription = document.getElementById('sim-description');
+      const btnToggleFeedback = document.getElementById('btn-toggle-feedback');
+      const feedbackBtnLabel = document.getElementById('feedback-btn-label');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      let feedbackEnabled = false;
+      let pulseInterval = null;
+      let synth = null;
+
+      function triggerHapticOrTone(intensity) {
+        if (!feedbackEnabled || intensity <= 0) return;
+
+        if (navigator.vibrate) {
+          navigator.vibrate(intensity > 70 ? 140 : 70);
+        }
+
+        try {
+          if (window.Tone && Tone.context.state === 'running') {
+            if (!synth) {
+              synth = new Tone.Synth({
+                oscillator: { type: 'sine' },
+                envelope: { attack: 0.01, decay: 0.08, sustain: 0.02, release: 0.1 }
+              }).toDestination();
+            }
+            const freq = intensity > 70 ? 520 : 340;
+            synth.triggerAttackRelease(freq, '32n');
+          }
+        } catch (e) {
+          // Ignore if audio context is blocked
+        }
+      }
+
+      function updateSimulator() {
+        const cm = parseInt(slider.value, 10);
+        const meters = (cm / 100).toFixed(2);
+        output.textContent = `${meters} m`;
+        slider.setAttribute('aria-valuetext', `${meters} meters`);
+
+        // Calculate user position (closer cm moves user closer to right obstacle)
+        const progress = (250 - cm) / (250 - 20);
+        const leftPercent = 8 + progress * 44;
+        simUser.style.left = `${leftPercent}%`;
+        simBeam.style.left = `${leftPercent + 11}%`;
+
+        simUser.classList.remove('vibrating-fast', 'vibrating-medium');
+        if (pulseInterval) {
+          clearInterval(pulseInterval);
+          pulseInterval = null;
+        }
+
+        if (cm > 150) {
+          // Safe Zone
+          simBadge.textContent = 'SAFE ZONE';
+          simBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900';
+          simVibePill.textContent = 'No vibration';
+          simVibePill.className = 'mb-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700';
+          simBandRect.setAttribute('fill', '#0284C7');
+          vibePercent.textContent = '0% · Standby';
+          vibeBar.style.width = '4%';
+          vibeBar.className = 'h-full bg-[#059669] transition-all duration-150 rounded-full';
+          simDescription.textContent = 'Path is clear at chest height. The band remains silent and still to prevent sensory fatigue.';
+        } else if (cm > 75) {
+          // Caution Zone
+          const pct = Math.round(30 + ((150 - cm) / 75) * 35);
+          simBadge.textContent = 'CAUTION · OBSTACLE DETECTED';
+          simBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900';
+          simVibePill.textContent = 'Medium pulses';
+          simVibePill.className = 'mb-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 text-amber-950';
+          simBandRect.setAttribute('fill', '#D97706');
+          simUser.classList.add('vibrating-medium');
+          vibePercent.textContent = `${pct}% · Intermittent pulses`;
+          vibeBar.style.width = `${pct}%`;
+          vibeBar.className = 'h-full bg-amber-500 transition-all duration-150 rounded-full';
+          simDescription.textContent = 'Obstacle detected at medium range. The band emits moderate pulses so you can slow down and check ahead.';
+
+          if (feedbackEnabled) {
+            triggerHapticOrTone(pct);
+            pulseInterval = setInterval(() => triggerHapticOrTone(pct), 650);
+          }
+        } else {
+          // Imminent Alert
+          const pct = Math.round(70 + ((75 - cm) / 55) * 30);
+          simBadge.textContent = 'IMMINENT ALERT · STOP OR TURN';
+          simBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-900';
+          simVibePill.textContent = 'Strong vibration!';
+          simVibePill.className = 'mb-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white';
+          simBandRect.setAttribute('fill', '#E11D48');
+          simUser.classList.add('vibrating-fast');
+          vibePercent.textContent = `${pct}% · Rapid vibration`;
+          vibeBar.style.width = `${pct}%`;
+          vibeBar.className = 'h-full bg-rose-600 transition-all duration-150 rounded-full';
+          simDescription.textContent = 'Obstacle very close at chest/head height. Strong, rapid vibration alerts you to stop or step around safely.';
+
+          if (feedbackEnabled) {
+            triggerHapticOrTone(pct);
+            pulseInterval = setInterval(() => triggerHapticOrTone(pct), 260);
+          }
+        }
+      }
+
+      slider.addEventListener('input', updateSimulator);
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          slider.value = btn.getAttribute('data-preset');
+          updateSimulator();
+        });
+      });
+
+      btnToggleFeedback.addEventListener('click', async () => {
+        feedbackEnabled = !feedbackEnabled;
+        btnToggleFeedback.setAttribute('aria-pressed', String(feedbackEnabled));
+
+        if (feedbackEnabled) {
+          if (window.Tone && Tone.context.state !== 'running') {
+            await Tone.start();
+          }
+          feedbackBtnLabel.textContent = 'Mute Haptic / Audio Preview';
+          btnToggleFeedback.classList.replace('bg-[#0F172A]', 'bg-[#0284C7]');
+          updateSimulator();
+        } else {
+          feedbackBtnLabel.textContent = 'Enable Haptic / Audio Preview';
+          btnToggleFeedback.classList.replace('bg-[#0284C7]', 'bg-[#0F172A]');
+          if (pulseInterval) {
+            clearInterval(pulseInterval);
+            pulseInterval = null;
+          }
+        }
+      });
+
+      updateSimulator();
+
+      // 4. ACCESSIBLE FAQ ACCORDION
+      const faqButtons = document.querySelectorAll('.faq-btn');
+      faqButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          const panel = btn.closest('div').querySelector('.faq-panel');
+          const icon = btn.querySelector('.faq-icon');
+
+          btn.setAttribute('aria-expanded', String(!expanded));
+          panel.classList.toggle('hidden', expanded);
+          icon.textContent = expanded ? '+' : '−';
+        });
+      });
+
+      // 5. WAITLIST FORM WITH CLIENT-SIDE VALIDATION & LOCALSTORAGE PERSISTENCE
+      const form = document.getElementById('waitlist-form');
+      const successBox = document.getElementById('waitlist-success');
+      const successDetail = document.getElementById('success-detail');
+      const countEl = document.getElementById('waitlist-count');
+      const nameInput = document.getElementById('wl-name');
+      const emailInput = document.getElementById('wl-email');
+      const consentInput = document.getElementById('wl-consent');
+      const errEmail = document.getElementById('err-email');
+      const errConsent = document.getElementById('err-consent');
+
+      const storedCount = parseInt(localStorage.getItem('eyesense_waitlist_count_en') || '48', 10);
+      countEl.textContent = storedCount;
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        let valid = true;
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(emailInput.value.trim())) {
+          errEmail.classList.remove('hidden');
+          emailInput.setAttribute('aria-invalid', 'true');
+          valid = false;
+        } else {
+          errEmail.classList.add('hidden');
+          emailInput.removeAttribute('aria-invalid');
+        }
+
+        if (!consentInput.checked) {
+          errConsent.classList.remove('hidden');
+          consentInput.setAttribute('aria-invalid', 'true');
+          valid = false;
+        } else {
+          errConsent.classList.add('hidden');
+          consentInput.removeAttribute('aria-invalid');
+        }
+
+        if (!valid) {
+          const firstError = form.querySelector('[aria-invalid="true"]');
+          if (firstError) firstError.focus();
+          return;
+        }
+
+        const newCount = parseInt(countEl.textContent, 10) + 1;
+        countEl.textContent = newCount;
+        localStorage.setItem('eyesense_waitlist_count_en', String(newCount));
+
+        const displayName = nameInput.value.trim() ? `, ${nameInput.value.trim()}` : '';
+        const regionText = document.getElementById('wl-region').selectedOptions[0].text;
+        successDetail.textContent = `Thank you${displayName}. Your interest from ${regionText} has been recorded for the EYESENSE validation phase.`;
+
+        form.classList.add('hidden');
+        successBox.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-reset-form').addEventListener('click', () => {
+        form.reset();
+        successBox.classList.add('hidden');
+        form.classList.remove('hidden');
+        emailInput.focus();
+      });
+
+      document.getElementById('btn-copy-link').addEventListener('click', () => {
+        const tempInput = document.createElement('input');
+        tempInput.value = window.location.href;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+
+        const copyFeedback = document.getElementById('copy-feedback');
+        copyFeedback.classList.remove('hidden');
+        setTimeout(() => copyFeedback.classList.add('hidden'), 3000);
+      });
+
+      // 6. SCROLL REVEAL ANIMATION
+      const revealEls = document.querySelectorAll('.reveal-section');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+    });
+  </script>
+</body>
+</html>
